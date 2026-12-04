@@ -1,5 +1,5 @@
-// src/lib/portfolio-cache.ts
-import { getDb } from "./mongodb";
+// src/lib/server/portfolio-cache.ts
+import { getSupabase } from "./supabase";
 import { defaultLocale, type locale } from "@/lib/i18n/locales";
 
 export interface Profile {
@@ -91,6 +91,26 @@ interface RawPortfolioData {
 
 const CACHE_TTL_MS = 5_000;
 
+const PROFILE_COLUMNS =
+    "first_name, last_name, nicknames, country, location, birthdate, grade, " +
+    "job_title, volunteer_work, hobbies, learning, translations";
+
+const EXPERIENCE_COLUMNS =
+    "grade, title, company, logo, badge, description, location_city, " +
+    "location_country, location_type, employment_type, start, end, projects, " +
+    "certifications, skills, translations";
+
+const CONTACT_COLUMNS =
+    "address, phone, mail, vcall, linkedin, github, discord, mastodon";
+
+// Postgres returns NULL for empty columns where MongoDB simply omitted the
+// field. Dropping them keeps the optional-field semantics the components rely on.
+function withoutNulls<T extends object>(row: T): T {
+    return Object.fromEntries(
+        Object.entries(row).filter(([, value]) => value !== null),
+    ) as T;
+}
+
 interface PortfolioCache {
     expiresAt: number;
     data?: RawPortfolioData;
@@ -119,22 +139,38 @@ async function getRawPortfolioData(): Promise<RawPortfolioData> {
     if (!cache.inFlight) {
         cache.inFlight = (async () => {
             try {
-                const db = await getDb();
+                const supabase = getSupabase();
 
-                const [profile, experience, contact] = await Promise.all([
-                    db.collection<RawProfile>("profile").findOne({}),
-                    db
-                        .collection<RawPosition>("experience")
-                        .find({})
-                        .sort({ start: -1 })
-                        .toArray(),
-                    db.collection<Contact>("contact").findOne({}),
-                ]);
+                const [profileResult, experienceResult, contactResult] =
+                    await Promise.all([
+                        supabase
+                            .from("profile")
+                            .select(PROFILE_COLUMNS)
+                            .maybeSingle(),
+                        supabase
+                            .from("experience")
+                            .select(EXPERIENCE_COLUMNS)
+                            .order("start", { ascending: false }),
+                        supabase
+                            .from("contact")
+                            .select(CONTACT_COLUMNS)
+                            .maybeSingle(),
+                    ]);
+
+                for (const { error } of [profileResult, experienceResult, contactResult]) {
+                    if (error) throw new Error(`Supabase: ${error.message}`);
+                }
 
                 const data: RawPortfolioData = {
-                    profile,
-                    experience,
-                    contact,
+                    profile: profileResult.data
+                        ? withoutNulls(profileResult.data as RawProfile)
+                        : null,
+                    experience: ((experienceResult.data ?? []) as RawPosition[]).map(
+                        withoutNulls,
+                    ),
+                    contact: contactResult.data
+                        ? withoutNulls(contactResult.data as Contact)
+                        : null,
                 };
 
                 cache.data = data;

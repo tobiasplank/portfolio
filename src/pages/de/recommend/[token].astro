@@ -1,0 +1,19 @@
+---
+// Invite-only page: reachable only via a personal link, not linked anywhere.
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import RecommendationForm from "@/components/RecommendationForm.astro";
+import { handleRecommendationRequest } from "@/lib/server/recommendations";
+
+const state = await handleRecommendationRequest(Astro);
+---
+
+<Layout title="Empfehlung schreiben" noindex>
+    <Hero
+        staticText="Empfehlung schreiben"
+        dynamicText={false}
+        compact={true}
+        tagSize="h1"
+    />
+    <RecommendationForm state={state} />
+</Layout>

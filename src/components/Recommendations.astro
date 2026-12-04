@@ -1,0 +1,82 @@
+---
+import { getApprovedRecommendations } from "@/lib/server/recommendations";
+import { defaultLocale, type locale } from "@/lib/i18n/locales";
+import { useTranslations } from "@/lib/i18n/utils";
+
+const currentLocale = (Astro.currentLocale ?? defaultLocale) as locale;
+const t = useTranslations(currentLocale);
+
+let recommendations: Awaited<ReturnType<typeof getApprovedRecommendations>> = [];
+try {
+    recommendations = await getApprovedRecommendations();
+} catch (error) {
+    console.error("[recommendations] could not load:", error);
+}
+---
+
+{recommendations.length > 0 && (
+    <section class="recommendations" aria-labelledby="recommendations-title">
+        <h2 id="recommendations-title">{t("recommendations.title")}</h2>
+        <div class="recommendations__list">
+            {recommendations.map((item) => (
+                <figure class="recommendations__item" lang={item.locale}>
+                    <blockquote>{item.body}</blockquote>
+                    <figcaption>
+                        <strong>{item.author_name}</strong>
+                        {(item.author_title || item.author_company) && (
+                            <span>{[item.author_title, item.author_company].filter(Boolean).join(" · ")}</span>
+                        )}
+                        {item.relationship && <span>{item.relationship}</span>}
+                    </figcaption>
+                </figure>
+            ))}
+        </div>
+    </section>
+)}
+
+<style>
+    .recommendations {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--grid-cell) * 2);
+        padding: calc(var(--grid-cell) * 3) calc(var(--grid-cell) * 2);
+    }
+
+    .recommendations h2 {
+        margin: 0;
+    }
+
+    .recommendations__list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+        gap: calc(var(--grid-cell) * 2);
+    }
+
+    .recommendations__item {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: calc(var(--grid-cell) * 2);
+        margin: 0;
+        padding: calc(var(--grid-cell) * 3);
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-line);
+    }
+
+    .recommendations__item blockquote {
+        margin: 0;
+        line-height: 1.55;
+        white-space: pre-line;
+    }
+
+    .recommendations__item figcaption {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--grid-cell) / 2);
+    }
+
+    .recommendations__item figcaption span {
+        color: var(--color-muted);
+        font-size: 0.9rem;
+    }
+</style>

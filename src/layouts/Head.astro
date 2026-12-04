@@ -1,6 +1,6 @@
 ---
 import { baseData } from "@/data/siteData.ts";
-const { title = baseData.title, description = baseData.description } = Astro.props;
+const { title = baseData.title, description = baseData.description, noindex = false } = Astro.props;
 ---
 
 <head>
@@ -79,4 +79,6 @@ const { title = baseData.title, description = baseData.description } = Astro.pro
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive" />}
+    {noindex && <meta name="referrer" content="no-referrer" />}
 </head>

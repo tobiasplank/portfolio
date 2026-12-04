@@ -67,39 +67,41 @@ jobs:
       # 6. Ensure shared dir + .env exists
       - name: Ensure shared dir + .env exists
         run: |
-          incus exec production:astro-prod -- mkdir -p /var/www/astro/shared
+          incus exec production:portfolio -- mkdir -p /var/www/portfolio/shared
       
           echo "${{ secrets.ASTRO_ENV }}" > /tmp/astro.env
-          incus file push /tmp/astro.env production:astro-prod/var/www/astro/shared/.env --mode=0640
+          incus file push /tmp/astro.env production:portfolio/var/www/portfolio/shared/.env --mode=0640
           rm -f /tmp/astro.env
+          # Readable by the service user only (group "portfolio"), not world/Caddy.
+          incus exec production:portfolio -- chown root:portfolio /var/www/portfolio/shared/.env
 
 
       # 7. Atomic Deploy into LXC Container
       - name: Atomic Deploy into LXC Container
         run: |
           RELEASE_ID=$(date +%Y%m%d%H%M%S)
-          RELEASE_DIR="/var/www/astro/releases/$RELEASE_ID"
+          RELEASE_DIR="/var/www/portfolio/releases/$RELEASE_ID"
 
           echo "🚀 Creating Release: $RELEASE_DIR"
-          incus exec production:astro-prod -- mkdir -p "$RELEASE_DIR"
+          incus exec production:portfolio -- mkdir -p "$RELEASE_DIR"
 
           echo "📦 Pushing single Tarball to Container..."
           # Nur 1 Datei übertragen (dauert 1-2 Sekunden!):
-          incus file push release.tar.gz "production:astro-prod/tmp/release-$RELEASE_ID.tar.gz"
+          incus file push release.tar.gz "production:portfolio/tmp/release-$RELEASE_ID.tar.gz"
 
           echo "📂 Extracting and Switching Symlink..."
-          incus exec production:astro-prod -- sh -c "
+          incus exec production:portfolio -- sh -c "
             tar -xzf /tmp/release-$RELEASE_ID.tar.gz -C '$RELEASE_DIR' && \
             rm -f /tmp/release-$RELEASE_ID.tar.gz && \
-            ln -snf /var/www/astro/shared/.env '$RELEASE_DIR/.env' && \
-            ln -sfn '$RELEASE_DIR' /var/www/astro/current_tmp && \
-            mv -Tf /var/www/astro/current_tmp /var/www/astro/current
+            ln -snf /var/www/portfolio/shared/.env '$RELEASE_DIR/.env' && \
+            ln -sfn '$RELEASE_DIR' /var/www/portfolio/current_tmp && \
+            mv -Tf /var/www/portfolio/current_tmp /var/www/portfolio/current
           "
 
-          echo "🔄 Restarting Astro SSR Service..."
-          incus exec production:astro-prod -- systemctl restart astro
+          echo "🔄 Restarting portfolio service..."
+          incus exec production:portfolio -- systemctl restart portfolio
 
           echo "🧹 Cleaning Old Releases (Keep last 5)..."
-          incus exec production:astro-prod -- sh -c "
-            cd /var/www/astro/releases && ls -1t | tail -n +6 | xargs -r rm -rf
+          incus exec production:portfolio -- sh -c "
+            cd /var/www/portfolio/releases && ls -1t | tail -n +6 | xargs -r rm -rf
           "
