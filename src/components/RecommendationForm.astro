@@ -1,0 +1,199 @@
+---
+import type { RecommendationPageState } from "@/lib/server/recommendations";
+import { RECOMMENDATION_LIMITS as L } from "@/lib/server/recommendations";
+import { defaultLocale, type locale } from "@/lib/i18n/locales";
+import { useTranslations } from "@/lib/i18n/utils";
+
+interface Props {
+    state: RecommendationPageState;
+}
+
+const { state } = Astro.props;
+const currentLocale = (Astro.currentLocale ?? defaultLocale) as locale;
+const t = useTranslations(currentLocale);
+
+const hasError = (field: string) =>
+    state.kind === "form" && state.errors.includes(field as never);
+---
+
+<section class="recommend">
+    {state.kind === "invalid" && (
+        <div class="recommend__card">
+            <h2>{t("recommend.invalidTitle")}</h2>
+            <p>{t("recommend.invalidText")}</p>
+        </div>
+    )}
+
+    {state.kind === "sent" && (
+        <div class="recommend__card" role="status">
+            <h2>{t("recommend.sentTitle")}</h2>
+            <p>{t("recommend.sentText")}</p>
+        </div>
+    )}
+
+    {state.kind === "form" && (
+        <form class="recommend__card recommend__form" method="post" novalidate>
+            <p>{t("recommend.intro", { name: state.recipientName })}</p>
+
+            {state.errors.length > 0 && (
+                <p class="recommend__alert" role="alert">{t("recommend.errors")}</p>
+            )}
+            {state.failed && (
+                <p class="recommend__alert" role="alert">{t("recommend.failed")}</p>
+            )}
+
+            <label class:list={["recommend__field", { "is-invalid": hasError("authorName") }]}>
+                <span>{t("recommend.authorName")}</span>
+                <input name="author_name" type="text" required maxlength={L.authorName}
+                       autocomplete="name" value={state.values.authorName} />
+            </label>
+
+            <label class:list={["recommend__field", { "is-invalid": hasError("authorTitle") }]}>
+                <span>{t("recommend.authorTitle")} <small>({t("recommend.optional")})</small></span>
+                <input name="author_title" type="text" maxlength={L.authorTitle}
+                       autocomplete="organization-title" value={state.values.authorTitle} />
+            </label>
+
+            <label class:list={["recommend__field", { "is-invalid": hasError("authorCompany") }]}>
+                <span>{t("recommend.authorCompany")} <small>({t("recommend.optional")})</small></span>
+                <input name="author_company" type="text" maxlength={L.authorCompany}
+                       autocomplete="organization" value={state.values.authorCompany} />
+            </label>
+
+            <label class:list={["recommend__field", { "is-invalid": hasError("relationship") }]}>
+                <span>{t("recommend.relationship")} <small>({t("recommend.optional")})</small></span>
+                <input name="relationship" type="text" maxlength={L.relationship}
+                       placeholder={t("recommend.relationshipHint")} value={state.values.relationship} />
+            </label>
+
+            <label class:list={["recommend__field", { "is-invalid": hasError("body") }]}>
+                <span>{t("recommend.body")}</span>
+                <textarea name="body" rows="10" required minlength={L.bodyMin} maxlength={L.bodyMax}>{state.values.body}</textarea>
+                <small>{t("recommend.bodyHint", { min: L.bodyMin, max: L.bodyMax })}</small>
+            </label>
+
+            <label class:list={["recommend__consent", { "is-invalid": hasError("consent") }]}>
+                <input name="consent" type="checkbox" required checked={state.values.consent} />
+                <span>{t("recommend.consent")}</span>
+            </label>
+
+            <button class="recommend__submit" type="submit">{t("recommend.submit")}</button>
+        </form>
+    )}
+</section>
+
+<style>
+    .recommend {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        padding: calc(var(--grid-cell) * 3) calc(var(--grid-cell) * 2);
+    }
+
+    .recommend__card {
+        display: flex;
+        width: min(100%, 40rem);
+        flex-direction: column;
+        gap: calc(var(--grid-cell) * 2);
+        padding: calc(var(--grid-cell) * 3);
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-line);
+    }
+
+    .recommend__card p {
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .recommend__field {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--grid-cell) / 2);
+    }
+
+    .recommend__field small,
+    .recommend__field span small {
+        color: var(--color-muted);
+        font-size: 0.85rem;
+    }
+
+    .recommend__field input,
+    .recommend__field textarea {
+        width: 100%;
+        padding: var(--grid-cell);
+        color: var(--color-text);
+        font: inherit;
+        background-color: var(--color-bg);
+        border: 1px solid var(--color-line);
+        border-radius: 0;
+    }
+
+    .recommend__field textarea {
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .recommend__field input:focus-visible,
+    .recommend__field textarea:focus-visible,
+    .recommend__consent input:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .recommend__consent {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--grid-cell);
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
+
+    .recommend__consent input {
+        margin-top: 0.2em;
+        accent-color: var(--color-accent);
+    }
+
+    .is-invalid input,
+    .is-invalid textarea {
+        border-color: var(--color-accent);
+    }
+
+    .recommend__consent.is-invalid span,
+    .recommend__alert {
+        color: var(--color-accent);
+    }
+
+    .recommend__submit {
+        align-self: flex-start;
+        min-height: calc(var(--grid-cell) * 6);
+        padding: 0 calc(var(--grid-cell) * 2);
+        color: var(--color-bg);
+        font: inherit;
+        background: var(--color-text);
+        border: 1px solid var(--color-text);
+        cursor: pointer;
+        transition: color 160ms ease, background-color 160ms ease;
+    }
+
+    .recommend__submit:hover {
+        color: var(--color-text);
+        background: var(--color-bg);
+    }
+
+    .recommend__submit:focus-visible {
+        outline: none;
+        box-shadow:
+                inset 0 0 0 2px var(--color-accent),
+                inset 0 0 0 4px var(--color-bg);
+    }
+
+    @media (max-width: 40rem) {
+        .recommend {
+            padding: calc(var(--grid-cell) * 2) 0;
+        }
+
+        .recommend__card {
+            padding: calc(var(--grid-cell) * 2);
+        }
+    }
+</style>

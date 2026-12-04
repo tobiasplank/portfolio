@@ -41,7 +41,26 @@ const en = {
     "duration.yearShortSingular": "{count} yr",
     "duration.yearShortPlural": "{count} yrs",
     "duration.monthShortSingular": "{count} mo",
-    "duration.monthShortPlural": "{count} mos"
+    "duration.monthShortPlural": "{count} mos",
+    "recommend.title": "Write a recommendation",
+    "recommend.intro": "Hi {name}, thank you for taking the time! Your recommendation will be reviewed before it appears on my website.",
+    "recommend.authorName": "Your name",
+    "recommend.authorTitle": "Your job title",
+    "recommend.authorCompany": "Company / organization",
+    "recommend.relationship": "How do we know each other?",
+    "recommend.relationshipHint": "e.g. \"We worked together on project X at Y.\"",
+    "recommend.body": "Your recommendation",
+    "recommend.bodyHint": "{min}–{max} characters.",
+    "recommend.optional": "optional",
+    "recommend.consent": "I agree that my name, job title, company and recommendation may be published on this website. I can withdraw this consent at any time by email.",
+    "recommend.submit": "Submit recommendation",
+    "recommend.errors": "Please check the highlighted fields.",
+    "recommend.failed": "Something went wrong. Please try again later.",
+    "recommend.sentTitle": "Thank you!",
+    "recommend.sentText": "Your recommendation has been submitted. I will review it shortly.",
+    "recommend.invalidTitle": "Link no longer valid",
+    "recommend.invalidText": "This link has already been used, has expired or was revoked. If you think this is a mistake, please contact me.",
+    "recommendations.title": "Recommendations"
 } as const;
 
 const de = {
@@ -84,7 +103,26 @@ const de = {
     "duration.yearShortSingular": "{count} J.",
     "duration.yearShortPlural": "{count} J.",
     "duration.monthShortSingular": "{count} Mon.",
-    "duration.monthShortPlural": "{count} Mon."
+    "duration.monthShortPlural": "{count} Mon.",
+    "recommend.title": "Empfehlung schreiben",
+    "recommend.intro": "Hallo {name}, danke, dass du dir die Zeit nimmst! Deine Empfehlung wird geprüft, bevor sie auf meiner Webseite erscheint.",
+    "recommend.authorName": "Dein Name",
+    "recommend.authorTitle": "Deine Position",
+    "recommend.authorCompany": "Unternehmen / Organisation",
+    "recommend.relationship": "Woher kennen wir uns?",
+    "recommend.relationshipHint": "z. B. „Wir haben bei Y gemeinsam an Projekt X gearbeitet.“",
+    "recommend.body": "Deine Empfehlung",
+    "recommend.bodyHint": "{min}–{max} Zeichen.",
+    "recommend.optional": "optional",
+    "recommend.consent": "Ich bin einverstanden, dass mein Name, meine Position, mein Unternehmen und meine Empfehlung auf dieser Webseite veröffentlicht werden. Ich kann diese Einwilligung jederzeit per E-Mail widerrufen.",
+    "recommend.submit": "Empfehlung absenden",
+    "recommend.errors": "Bitte überprüfe die markierten Felder.",
+    "recommend.failed": "Etwas ist schiefgelaufen. Bitte versuche es später noch einmal.",
+    "recommend.sentTitle": "Vielen Dank!",
+    "recommend.sentText": "Deine Empfehlung wurde übermittelt. Ich schaue sie mir in Kürze an.",
+    "recommend.invalidTitle": "Link nicht mehr gültig",
+    "recommend.invalidText": "Dieser Link wurde bereits verwendet, ist abgelaufen oder wurde widerrufen. Falls das ein Fehler ist, melde dich gerne bei mir.",
+    "recommendations.title": "Empfehlungen"
 } as const;
 
 export const ui = {

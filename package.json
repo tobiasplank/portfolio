@@ -13,8 +13,11 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.6",
+    "@supabase/supabase-js": "^2.120.0",
     "astro": "^7.2.9",
-    "mongodb": "^7.6.0",
     "pixelarticons": "^2.3.0"
+  },
+  "devDependencies": {
+    "mongodb": "^7.9.1"
   }
 }

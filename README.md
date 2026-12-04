@@ -14,30 +14,76 @@ Personal portfolio website for Tobias Plank, built with Astro. The site combines
 ## Requirements
 
 - Node.js `22.12.0` or newer
-- npm, pnpm, or another Node.js package manager
+- pnpm
+- Docker or Podman (for the local Supabase stack)
 
 ## Getting started
 
 ```sh
-git clone <repository-url>
-cd portfolio
-npm install
-npm run dev
+# 1. Install dependencies
+pnpm install
+
+# 2. Start the local Supabase stack (project_id "supabase_portfolio", ports 5433x,
+#    so it runs next to other local stacks on 5432x)
+pnpm dlx supabase start
+
+# 3. Create the database schema from supabase/migrations/ and load supabase/seed.sql
+pnpm dlx supabase db reset
+
+# 4. Create your environment file and fill in the keys
+cp .env.example .env
+pnpm dlx supabase status   # shows the API URL and the keys
+
+# 5. Start the dev server at http://localhost:4321
+pnpm dev
 ```
 
-The development server is available at [http://localhost:4321](http://localhost:4321).
+The seed contains placeholder content and a dev invite for the recommendation form:
+[http://localhost:4321/en/recommend/deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef](http://localhost:4321/en/recommend/deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef).
+It can be used once; `pnpm dlx supabase db reset` restores it. Supabase Studio runs at
+[http://localhost:54333](http://localhost:54333).
 
 ## Commands
 
 Run commands from the project root:
 
-| Command                   | Description                                            |
-|---------------------------|--------------------------------------------------------|
-| `npm install`             | Install dependencies.                                  |
-| `npm run dev`             | Start the Astro development server in background mode. |
-| `npm run build`           | Build the production site in `dist/`.                  |
-| `npm run preview`         | Preview the production build locally.                  |
-| `npm run astro -- --help` | Display Astro CLI help.                                |
+| Command                           | Description                                            |
+|-----------------------------------|--------------------------------------------------------|
+| `pnpm install`                    | Install dependencies.                                  |
+| `pnpm dev`                        | Start the Astro development server in background mode. |
+| `pnpm build`                      | Build the production site in `dist/`.                  |
+| `pnpm preview`                    | Preview the production build locally.                  |
+| `pnpm dlx supabase start`         | Start the local Supabase stack.                        |
+| `pnpm dlx supabase stop`          | Stop the local Supabase stack.                         |
+| `pnpm dlx supabase db reset`      | Recreate the local database from migrations and seed.  |
+| `pnpm dlx supabase migration new` | Create a new migration file.                           |
+
+## Backend (Supabase)
+
+All content (profile, experience, contact) and recommendations live in Supabase. The website only uses the
+publishable key on the server; row level security allows reading public content and approved recommendations
+only. Schema and policies are in `supabase/migrations/`.
+
+### Hosted project
+
+```sh
+pnpm dlx supabase link --project-ref <project-ref>
+pnpm dlx supabase db push
+```
+
+Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for the deployed site. `SUPABASE_SECRET_KEY` is only needed
+for `scripts/migrate-mongo-to-supabase.mjs` and must not be deployed.
+
+### Recommendations
+
+The form at `/<locale>/recommend/<token>` is not linked anywhere and is excluded from search engines. Each link
+works once.
+
+- **Create a link** (Supabase SQL editor):
+  `select * from private.create_recommendation_invite('Jane Doe', interval '30 days');`
+  → `https://<domain>/en/recommend/<token>` (the token is shown only once; only its hash is stored)
+- **Approve**: set `status` to `approved` in `recommendations`. Only approved entries appear on the About page.
+- **Revoke a link**: set `revoked_at` in `recommendation_invites`.
 
 ## Project structure
 
