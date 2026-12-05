@@ -20,10 +20,10 @@ export function getSupabase(): SupabaseClient {
     if (globalStore._supabaseClient) return globalStore._supabaseClient;
 
     const url = getEnv("SUPABASE_URL");
-    const key = getEnv("SUPABASE_PUBLISHABLE_KEY") ?? getEnv("SUPABASE_ANON_KEY");
+    const key = getEnv("SUPABASE_ANON_KEY");
 
     if (!url || !key) {
-        throw new Error("SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY isn't set.");
+        throw new Error("SUPABASE_URL or SUPABASE_ANON_KEY isn't set.");
     }
 
     globalStore._supabaseClient = createClient(url, key, {
