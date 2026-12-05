@@ -1,5 +1,4 @@
 -- Local development data. Loaded by `supabase db reset` (never on the hosted project).
--- For real content run scripts/migrate-mongo-to-supabase.mjs against the local stack.
 
 insert into public.profile (first_name, last_name, country, location, job_title, hobbies, learning, translations)
 values (

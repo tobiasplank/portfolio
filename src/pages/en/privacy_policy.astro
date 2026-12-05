@@ -383,6 +383,39 @@ const fullName = [profile?.first_name, profile?.last_name]
             </p>
 
 
+            <Heading tagName="h3" tagSize="h3">
+                Recommendations via personal invitation links
+            </Heading>
+            <p>
+                I ask selected people I have worked with for a recommendation. To do this, I send them a personal
+                link. The form can only be reached through this link, each link can be used only once, and it expires
+                after a certain time. For each link I store the name of the invited person, when the link was
+                created, when it expires, and whether it has been used or revoked. I don’t store the link itself, only
+                an irreversible hash of it.<br><br>
+
+                If you submit a recommendation through such a link, I store your name, optionally your job title and
+                company, how we know each other, your recommendation text, the language of the form, and the time you
+                gave your consent.<br><br>
+
+                Your recommendation does not appear on my website automatically. I review it first. Only once I
+                approve it do I publish your name, job title, company, how we know each other, and your
+                recommendation text in my portfolio. The legal basis is the consent you give in the form under
+                Art. 6(1)(a) GDPR.<br><br>
+
+                The data is kept in a database that I run myself on my server at netcup. It cannot be reached
+                directly from the internet. I don’t share the data with third parties. As with every visit to my
+                website, the form data passes through Cloudflare on its way to my server (see above).<br><br>
+
+                Storage period: if I reject a recommendation, I delete it immediately. Recommendations that I don’t
+                review within 90 days are deleted automatically. Unused invitation links are deleted automatically
+                90 days after they expire or are revoked. I keep approved recommendations as described in the section
+                “How long do I keep your information?”.<br><br>
+
+                You can withdraw your consent at any time by emailing me. I will then remove your recommendation
+                from my website and delete it.
+            </p>
+
+
             <Heading tagName="h2" tagSize="h2" animated={true}>
                 5. Plug-ins and Tools
             </Heading>
