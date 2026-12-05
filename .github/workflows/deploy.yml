@@ -76,7 +76,12 @@ jobs:
           incus exec production:portfolio -- chown root:portfolio /var/www/portfolio/shared/.env
 
 
-      # 7. Atomic Deploy into LXC Container
+      # 7. Apply pending database migrations (portfolio-db) before the new
+      #    release goes live. Runs via incus exec: no DB port or password in CI.
+      - name: Apply database migrations
+        run: scripts/db-migrate.sh production
+
+      # 8. Atomic Deploy into LXC Container
       - name: Atomic Deploy into LXC Container
         run: |
           RELEASE_ID=$(date +%Y%m%d%H%M%S)
