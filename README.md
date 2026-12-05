@@ -61,29 +61,36 @@ Run commands from the project root:
 ## Backend (Supabase)
 
 All content (profile, experience, contact) and recommendations live in Supabase. The website only uses the
-publishable key on the server; row level security allows reading public content and approved recommendations
-only. Schema and policies are in `supabase/migrations/`.
+anon key on the server; row level security allows reading public content and approved recommendations only.
+Schema, policies and retention jobs are in `supabase/migrations/`.
 
-### Hosted project
+### Production
+
+Production runs on the self-hosted, trimmed Supabase stack in the `portfolio-db` container (see the infra
+repository). The `ASTRO_ENV` secret sets:
 
 ```sh
-pnpm dlx supabase link --project-ref <project-ref>
-pnpm dlx supabase db push
+SUPABASE_URL=http://portfolio-db.incus:8000
+SUPABASE_ANON_KEY=<PORTFOLIO_DB_ANON_KEY from the infra repository>
 ```
 
-Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for the deployed site. `SUPABASE_SECRET_KEY` is only needed
-for `scripts/migrate-mongo-to-supabase.mjs` and must not be deployed.
+Every deploy runs `scripts/db-migrate.sh production` before the new release goes live. It pipes pending
+migrations into Postgres via `incus exec` (no database port or password in CI) and records them in
+`supabase_migrations.schema_migrations`. Migrations must stay compatible with the release that is still running.
 
 ### Recommendations
 
 The form at `/<locale>/recommend/<token>` is not linked anywhere and is excluded from search engines. Each link
 works once.
 
-- **Create a link** (Supabase SQL editor):
+- **Create a link** (locally: Studio SQL editor; production: `psql` in `portfolio-db`):
   `select * from private.create_recommendation_invite('Jane Doe', interval '30 days');`
   → `https://<domain>/en/recommend/<token>` (the token is shown only once; only its hash is stored)
 - **Approve**: set `status` to `approved` in `recommendations`. Only approved entries appear on the About page.
+- **Reject**: delete the row (the privacy policy promises immediate deletion).
 - **Revoke a link**: set `revoked_at` in `recommendation_invites`.
+- **Retention**: a daily pg_cron job deletes rejected and unreviewed (90 days) recommendations and stale
+  invites (`private.purge_recommendation_data()`).
 
 ## Project structure
 
